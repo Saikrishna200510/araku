@@ -23,6 +23,5 @@ export const env = {
   cognitoPoolId: process.env.COGNITO_USER_POOL_ID || '',
   cognitoClientId: process.env.COGNITO_CLIENT_ID || '',
   cognitoDomain: process.env.COGNITO_DOMAIN || '',
-  googleClientId: process.env.GOOGLE_CLIENT_ID || '',
   inviteCode: process.env.PRIVATE_GROUP_INVITE_CODE || 'ARAKU2026',
 };

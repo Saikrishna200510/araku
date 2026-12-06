@@ -73,7 +73,7 @@ Resources:
             ResponseCode: 200
             ResponsePagePath: /index.html
 
-  # 4. AWS Cognito User Pool (Email + Google Federation Ready)
+  # 4. AWS Cognito User Pool (Trip Members Only - Email & Password)
   CognitoUserPool:
     Type: AWS::Cognito::UserPool
     Properties:

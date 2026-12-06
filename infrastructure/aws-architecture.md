@@ -6,7 +6,7 @@
 - **Database:** **AWS DynamoDB** (18+ on-demand PAY_PER_REQUEST tables created via `backend/src/scripts/createTables.js`).
 - **Media Storage:** Private/Public **AWS S3** bucket using **Presigned PUT URLs** (`@aws-sdk/s3-request-presigner`) so browsers/mobile cameras upload directly to S3 without exposing AWS credentials to the frontend.
 - **Serverless Processing:** **AWS Lambda** (`infrastructure/lambda/mediaProcessor.js`) triggered by S3 `ObjectCreated:*` events to audit and catalog uploaded trip photos/videos.
-- **Authentication:** **AWS Cognito** User Pool with Email/Password and Google Identity Provider federation, verified by backend JWKS (`jwks-rsa`).
+- **Authentication:** **AWS Cognito** User Pool (Email & Password for verified trip members only), verified by backend JWKS (`jwks-rsa`).
 - **Domain & SSL:** **AWS Route 53** (`A` Alias record to CloudFront for `araku2026.yourdomain.com`, and `A` record to EC2 Elastic IP for `api.araku2026.yourdomain.com`) + **AWS Certificate Manager (ACM)** in `us-east-1` for CloudFront HTTPS + Let's Encrypt Certbot on EC2 Nginx.
 
 ## 2. Step-by-Step Deployment

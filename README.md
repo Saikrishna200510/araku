@@ -10,7 +10,7 @@ A full-stack, mobile-responsive private travel community, photo/video vault, sha
 - **Frontend:** React 18, Vite, Tailwind CSS, Framer Motion, Lucide React Icons, Socket.IO Client, jsPDF, Canvas Confetti
 - **Backend:** Node.js, Express.js, Socket.IO (WebSockets), JWT + JWKS, Multer, Helmet, Express Rate Limit
 - **Database:** AWS DynamoDB (18+ tables via `@aws-sdk/lib-dynamodb`) with automatic zero-config local JSON persistence fallback (`USE_DYNAMODB=false`)
-- **Cloud & Auth:** AWS S3 (Presigned PUT URLs + local fallback), AWS Cognito (Email & Google OAuth), AWS Lambda, CloudFront, Route 53, ACM, EC2 + Nginx
+- **Cloud & Auth:** AWS S3 (Presigned PUT URLs + local fallback), AWS Cognito (Trip Members Email/Password), AWS Lambda, CloudFront, Route 53, ACM, EC2 + Nginx
 
 ---
 
@@ -60,7 +60,7 @@ npm run dev
 
 ### 3. First-Time Organizer Setup
 - Open `http://localhost:5173/auth` — when no users exist yet, the first registered account is automatically promoted to **Super Admin**.
-- Subsequent friends can register with your `PRIVATE_GROUP_INVITE_CODE` (default in `.env`: `ARAKU2026`) or via Google/Cognito OAuth.
+- Subsequent trip members can be added by the Super Admin or register with your `PRIVATE_GROUP_INVITE_CODE` (default in `.env`: `ARAKU2026`).
 
 ---
 
@@ -78,7 +78,7 @@ npm run dev
 
 ## Backend REST API Endpoints
 - `GET /api/health` — API health & storage mode
-- `POST /api/auth/login | /register | /google` & `GET /api/auth/me`
+- `POST /api/auth/login | /register` & `GET /api/auth/me`
 - `GET /api/trip`, `GET /api/trip/weather`, `PUT /api/trip` (Admin), `POST /api/trip/announcements` (Admin)
 - `GET /api/friends`, `POST /api/friends` (Admin), `PUT /api/friends/:id`, `DELETE /api/friends/:id` (Admin)
 - `GET /api/itinerary`, `PATCH /api/itinerary/destinations/:id/visited`, `POST/PUT/DELETE /api/itinerary/destinations` (Admin)

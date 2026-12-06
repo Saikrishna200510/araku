@@ -49,7 +49,7 @@ export async function verifyToken(token) {
         );
       });
     } catch {
-      // Fallback to local app JWT if issued after Cognito/Google exchange
+      // Fallback to local app JWT if issued after Cognito verification
     }
   }
   return jwt.verify(token, env.jwtSecret);
@@ -65,7 +65,11 @@ export async function requireAuth(req, res, next) {
     const decoded = await verifyToken(token);
     const user = await db.get('Users', decoded.sub);
     if (!user) {
-      return res.status(401).json({ error: 'User account not found in private group' });
+      return res.status(401).json({ error: 'User account not found in trip members' });
+    }
+    const friend = user.friendId ? await db.get('Friends', user.friendId) : null;
+    if (!friend) {
+      return res.status(403).json({ error: 'Access restricted to active trip members only' });
     }
     req.user = {
       userId: user.userId,

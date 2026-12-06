@@ -4,10 +4,9 @@ import { KeyRound, Lock, Mail, ShieldCheck, UserCheck, UserPlus } from 'lucide-r
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import GlassCard from '../components/common/GlassCard';
-import Modal from '../components/common/Modal';
 
 export default function AuthPage() {
-  const { loginWithEmail, loginWithGoogle, register } = useAuth();
+  const { loginWithEmail, register } = useAuth();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState('login');
@@ -19,11 +18,6 @@ export default function AuthPage() {
   const [inviteCode, setInviteCode] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-
-  const [googleModal, setGoogleModal] = useState(false);
-  const [googleEmail, setGoogleEmail] = useState('');
-  const [googleName, setGoogleName] = useState('');
-  const [googleInvite, setGoogleInvite] = useState('');
 
   useEffect(() => {
     api
@@ -55,45 +49,21 @@ export default function AuthPage() {
     }
   };
 
-  const handleGoogleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setSubmitting(true);
-    try {
-      if (config?.useCognito && config?.cognitoDomain && config?.cognitoClientId) {
-        const redirectUri = encodeURIComponent(window.location.origin);
-        window.location.href = `https://${config.cognitoDomain}/oauth2/authorize?identity_provider=Google&redirect_uri=${redirectUri}&response_type=TOKEN&client_id=${config.cognitoClientId}&scope=email%20openid%20profile`;
-        return;
-      }
-      await loginWithGoogle({
-        email: googleEmail,
-        name: googleName,
-        inviteCode: googleInvite,
-      });
-      setGoogleModal(false);
-      navigate('/');
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   const isFirstSetup = config && !config.hasUsers;
 
   return (
     <div className="max-w-lg mx-auto px-4 sm:px-6 py-12">
       <div className="text-center mb-8">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-bold uppercase tracking-wider">
-          <Lock className="w-3.5 h-3.5" /> Private Gang Access • AWS Cognito Ready
+          <Lock className="w-3.5 h-3.5" /> Trip Members Only • Private Access
         </span>
         <h1 className="text-3xl sm:text-4xl font-black font-display mt-3">
-          {isFirstSetup ? 'Create Trip Organizer Account' : 'Sign In to Araku Adventure 2026'}
+          {isFirstSetup ? 'Create Trip Organizer Account' : 'Trip Member Sign In'}
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-300 mt-2">
           {isFirstSetup
-            ? 'No accounts exist yet. The first registered account automatically becomes Super Admin.'
-            : 'Sign in with your email or Google account, or join using your group invite code.'}
+            ? 'No trip members exist yet. The first registered account becomes Super Admin.'
+            : 'Logins are restricted to verified Araku Valley 2026 trip members only.'}
         </p>
       </div>
 
@@ -113,7 +83,7 @@ export default function AuthPage() {
               mode === 'login' ? 'bg-emerald-700 text-white shadow' : 'text-slate-600 dark:text-slate-300'
             }`}
           >
-            Sign In
+            Member Sign In
           </button>
           <button
             type="button"
@@ -122,7 +92,7 @@ export default function AuthPage() {
               mode === 'register' ? 'bg-emerald-700 text-white shadow' : 'text-slate-600 dark:text-slate-300'
             }`}
           >
-            Join Private Group
+            Join with Invite
           </button>
         </div>
 
@@ -157,7 +127,7 @@ export default function AuthPage() {
                 </div>
                 {!isFirstSetup && (
                   <div>
-                    <label className="block text-xs font-bold mb-1">Private Invite Code</label>
+                    <label className="block text-xs font-bold mb-1">Trip Invite Code</label>
                     <input
                       required
                       value={inviteCode}
@@ -172,7 +142,7 @@ export default function AuthPage() {
           )}
 
           <div>
-            <label className="block text-xs font-bold mb-1">Email Address</label>
+            <label className="block text-xs font-bold mb-1">Member Email Address</label>
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
               <input
@@ -180,7 +150,7 @@ export default function AuthPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder="member@example.com"
                 className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
               />
             </div>
@@ -210,81 +180,13 @@ export default function AuthPage() {
             {submitting
               ? 'Authenticating...'
               : mode === 'login'
-              ? 'Sign In to Gang'
+              ? 'Sign In as Trip Member'
               : isFirstSetup
               ? 'Create Super Admin Account'
-              : 'Create Gang Account'}
+              : 'Activate Member Account'}
           </button>
         </form>
-
-        <div className="relative py-1">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-slate-200 dark:border-slate-700" />
-          </div>
-          <div className="relative flex justify-center text-xs">
-            <span className="px-2 bg-white dark:bg-slate-900 text-slate-500">OR</span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setGoogleModal(true)}
-          className="w-full py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold text-sm flex items-center justify-center gap-2.5 transition"
-        >
-          <svg className="w-4 h-4" viewBox="0 0 24 24">
-            <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-1.4 3.6-5.4 3.6-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z" />
-          </svg>
-          Continue with Google (Cognito OAuth)
-        </button>
       </GlassCard>
-
-      <Modal open={googleModal} onClose={() => setGoogleModal(false)} title="Google Account Sign-In">
-        <form onSubmit={handleGoogleSubmit} className="space-y-4">
-          <p className="text-xs text-slate-600 dark:text-slate-300">
-            When AWS Cognito Hosted UI is configured, this redirects to Google OAuth. Otherwise enter your Google account details to authenticate.
-          </p>
-          <div>
-            <label className="block text-xs font-bold mb-1">Google Display Name</label>
-            <input
-              required
-              value={googleName}
-              onChange={(e) => setGoogleName(e.target.value)}
-              placeholder="Your name"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">Google Email</label>
-            <input
-              type="email"
-              required
-              value={googleEmail}
-              onChange={(e) => setGoogleEmail(e.target.value)}
-              placeholder="you@gmail.com"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
-            />
-          </div>
-          {!isFirstSetup && (
-            <div>
-              <label className="block text-xs font-bold mb-1">Private Group Invite Code</label>
-              <input
-                required
-                value={googleInvite}
-                onChange={(e) => setGoogleInvite(e.target.value)}
-                placeholder="Ask trip admin"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono uppercase"
-              />
-            </div>
-          )}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full py-3 rounded-xl warm-cta text-white font-bold"
-          >
-            {submitting ? 'Signing in...' : 'Authorize Google Access'}
-          </button>
-        </form>
-      </Modal>
     </div>
   );
 }

@@ -15,19 +15,19 @@ import { makeInitialsAvatar } from '../utils/avatar.js';
 
 const router = express.Router();
 
-// Get auth configuration (no mock/demo accounts)
+// Get auth configuration (Trip members only, no Google/social auth)
 router.get('/config', async (_req, res) => {
   const users = await db.list('Users');
   res.json({
     useCognito: env.useCognito,
     cognitoDomain: env.cognitoDomain,
     cognitoClientId: env.cognitoClientId,
-    privateGroupRequired: true,
+    tripMembersOnly: true,
     hasUsers: users.length > 0,
   });
 });
 
-// Email + Password Login
+// Trip Member Email + Password Login
 router.post('/login', authLimiter, requireFields(['email', 'password']), async (req, res, next) => {
   try {
     const email = sanitizeString(req.body.email, 120).toLowerCase();
@@ -45,7 +45,12 @@ router.post('/login', authLimiter, requireFields(['email', 'password']), async (
 
     const user = await db.findOne('Users', (u) => u.email.toLowerCase() === email);
     if (!user) {
-      return res.status(401).json({ error: 'Account not found in private group.' });
+      return res.status(401).json({ error: 'Account not found. Login is restricted to trip members only.' });
+    }
+
+    const friend = user.friendId ? await db.get('Friends', user.friendId) : null;
+    if (!friend) {
+      return res.status(403).json({ error: 'Only active trip members can log in.' });
     }
 
     if (!env.useCognito) {
@@ -73,78 +78,7 @@ router.post('/login', authLimiter, requireFields(['email', 'password']), async (
   }
 });
 
-// Google OAuth / Private Invite Sign-in or Sign-up
-router.post('/google', authLimiter, requireFields(['email', 'name']), async (req, res, next) => {
-  try {
-    const email = sanitizeString(req.body.email, 120).toLowerCase();
-    const name = sanitizeString(req.body.name, 80);
-    const inviteCode = sanitizeString(req.body.inviteCode || '', 40);
-    const avatar = sanitizeString(req.body.avatar || '', 300) || makeInitialsAvatar(name);
-
-    let user = await db.findOne('Users', (u) => u.email.toLowerCase() === email);
-    if (!user) {
-      const existingUsers = await db.list('Users');
-      const isFirstUser = existingUsers.length === 0;
-
-      if (!isFirstUser && inviteCode.toUpperCase() !== env.inviteCode.toUpperCase()) {
-        return res.status(403).json({
-          error: 'Valid private group invite code required to join.',
-        });
-      }
-
-      const userId = `user-${uuid().slice(0, 8)}`;
-      const friendId = `friend-${uuid().slice(0, 8)}`;
-      const role = isFirstUser ? 'super_admin' : 'member';
-      const now = new Date().toISOString();
-
-      user = {
-        userId,
-        friendId,
-        name,
-        nickname: name.split(' ')[0],
-        email,
-        role,
-        avatar,
-        provider: 'google',
-        createdAt: now,
-      };
-      await db.put('Users', user);
-      await db.put('Friends', {
-        friendId,
-        userId,
-        name,
-        nickname: name.split(' ')[0],
-        email,
-        role,
-        avatar,
-        status: 'confirmed',
-        tags: [],
-        bio: '',
-        points: 0,
-        photosCount: 0,
-        createdAt: now,
-      });
-    }
-
-    const token = signAppToken(user);
-    res.json({
-      token,
-      user: {
-        userId: user.userId,
-        friendId: user.friendId,
-        name: user.name,
-        nickname: user.nickname,
-        email: user.email,
-        role: user.role,
-        avatar: user.avatar,
-      },
-    });
-  } catch (err) {
-    next(err);
-  }
-});
-
-// Email Registration (first user becomes Super Admin; subsequent users require private invite code)
+// Trip Member Registration (first user becomes Super Admin; subsequent users require private trip invite code)
 router.post(
   '/register',
   authLimiter,
@@ -161,7 +95,7 @@ router.post(
       const isFirstUser = existingUsers.length === 0;
 
       if (!isFirstUser && inviteCode.toUpperCase() !== env.inviteCode.toUpperCase()) {
-        return res.status(403).json({ error: 'Invalid private group invite code.' });
+        return res.status(403).json({ error: 'Invalid trip member invite code.' });
       }
       if (password.length < 6) {
         return res.status(400).json({ error: 'Password must be at least 6 characters.' });

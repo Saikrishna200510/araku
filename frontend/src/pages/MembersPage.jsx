@@ -39,6 +39,7 @@ export default function MembersPage() {
     name: '',
     nickname: '',
     email: '',
+    password: '',
     status: 'confirmed',
     tags: '',
     bio: '',
@@ -62,7 +63,7 @@ export default function MembersPage() {
 
   const openAdd = () => {
     setEditing(null);
-    setForm({ name: '', nickname: '', email: '', status: 'confirmed', tags: '', bio: '', avatar: '' });
+    setForm({ name: '', nickname: '', email: '', password: '', status: 'confirmed', tags: '', bio: '', avatar: '' });
     setFormModal(true);
   };
 
@@ -72,6 +73,7 @@ export default function MembersPage() {
       name: f.name,
       nickname: f.nickname,
       email: f.email || '',
+      password: '',
       status: f.status || 'confirmed',
       tags: (f.tags || []).join(', '),
       bio: f.bio || '',
@@ -333,6 +335,20 @@ export default function MembersPage() {
               />
             </div>
           </div>
+
+          {!editing && (
+            <div>
+              <label className="block text-xs font-bold mb-1">Member Login Password (min 6 chars)</label>
+              <input
+                type="password"
+                minLength={6}
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                placeholder="Set password so this trip member can log in"
+                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              />
+            </div>
+          )}
 
           <div>
             <label className="block text-xs font-bold mb-1">Personality Tags (comma separated)</label>

@@ -46,12 +46,6 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
-  const loginWithGoogle = async (payload) => {
-    const data = await api.post('/api/auth/google', payload);
-    persistSession(data.token, data.user);
-    return data.user;
-  };
-
   const register = async (payload) => {
     const data = await api.post('/api/auth/register', payload);
     persistSession(data.token, data.user);
@@ -72,7 +66,6 @@ export function AuthProvider({ children }) {
         isAuthenticated: Boolean(user),
         isAdmin: user?.role === 'super_admin',
         loginWithEmail,
-        loginWithGoogle,
         register,
         logout,
       }}
