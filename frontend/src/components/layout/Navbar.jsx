@@ -60,45 +60,47 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-1">
-          {NAV_LINKS.map((item) => {
-            const Icon = item.icon;
-            return (
+        {/* Desktop Navigation (visible only after joining gang) */}
+        {isAuthenticated && (
+          <nav className="hidden lg:flex items-center gap-1">
+            {NAV_LINKS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold transition ${
+                      isActive
+                        ? 'bg-emerald-700 text-white shadow-md'
+                        : item.highlight
+                        ? 'text-orange-600 dark:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-950/40'
+                        : 'text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-800'
+                    }`
+                  }
+                >
+                  <Icon className="w-4 h-4" />
+                  {item.label}
+                </NavLink>
+              );
+            })}
+            {isAdmin && (
               <NavLink
-                key={item.to}
-                to={item.to}
+                to="/admin"
                 className={({ isActive }) =>
                   `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold transition ${
                     isActive
-                      ? 'bg-emerald-700 text-white shadow-md'
-                      : item.highlight
-                      ? 'text-orange-600 dark:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-950/40'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-800'
+                      ? 'bg-orange-500 text-white shadow-md'
+                      : 'text-emerald-800 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-950/60 hover:bg-emerald-200/70'
                   }`
                 }
               >
-                <Icon className="w-4 h-4" />
-                {item.label}
+                <ShieldCheck className="w-4 h-4" />
+                Admin
               </NavLink>
-            );
-          })}
-          {isAdmin && (
-            <NavLink
-              to="/admin"
-              className={({ isActive }) =>
-                `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold transition ${
-                  isActive
-                    ? 'bg-orange-500 text-white shadow-md'
-                    : 'text-emerald-800 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-950/60 hover:bg-emerald-200/70'
-                }`
-              }
-            >
-              <ShieldCheck className="w-4 h-4" />
-              Admin
-            </NavLink>
-          )}
-        </nav>
+            )}
+          </nav>
+        )}
 
         {/* Right Controls */}
         <div className="flex items-center gap-2">
@@ -122,18 +124,20 @@ export default function Navbar() {
             {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
           </button>
 
-          <Link
-            to="/feed"
-            className="relative p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
-            aria-label="Notifications"
-          >
-            <Bell className="w-4 h-4" />
-            {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center">
-                {unreadCount}
-              </span>
-            )}
-          </Link>
+          {isAuthenticated && (
+            <Link
+              to="/feed"
+              className="relative p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+              aria-label="Notifications"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center">
+                  {unreadCount}
+                </span>
+              )}
+            </Link>
+          )}
 
           {isAuthenticated ? (
             <div className="flex items-center gap-2">
@@ -153,7 +157,7 @@ export default function Navbar() {
               <button
                 onClick={() => {
                   logout();
-                  navigate('/');
+                  navigate('/auth');
                 }}
                 className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
                 title="Sign out"
@@ -171,18 +175,20 @@ export default function Navbar() {
             </Link>
           )}
 
-          <button
-            onClick={() => setMobileOpen((o) => !o)}
-            className="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800"
-            aria-label="Toggle navigation menu"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          {isAuthenticated && (
+            <button
+              onClick={() => setMobileOpen((o) => !o)}
+              className="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800"
+              aria-label="Toggle navigation menu"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          )}
         </div>
       </div>
 
       {/* Mobile Drawer */}
-      {mobileOpen && (
+      {isAuthenticated && mobileOpen && (
         <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 px-4 py-3 grid grid-cols-2 gap-2">
           {NAV_LINKS.map((item) => {
             const Icon = item.icon;

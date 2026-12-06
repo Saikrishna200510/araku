@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { KeyRound, Lock, Mail, ShieldCheck, UserCheck, UserPlus } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import GlassCard from '../components/common/GlassCard';
 
 export default function AuthPage() {
-  const { loginWithEmail, register } = useAuth();
+  const { isAuthenticated, loginWithEmail, register } = useAuth();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState('login');
@@ -51,6 +51,10 @@ export default function AuthPage() {
 
   const isFirstSetup = config && !config.hasUsers;
 
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
   return (
     <div className="max-w-lg mx-auto px-4 sm:px-6 py-12">
       <div className="text-center mb-8">
@@ -58,12 +62,12 @@ export default function AuthPage() {
           <Lock className="w-3.5 h-3.5" /> Trip Members Only • Private Access
         </span>
         <h1 className="text-3xl sm:text-4xl font-black font-display mt-3">
-          {isFirstSetup ? 'Create Trip Organizer Account' : 'Trip Member Sign In'}
+          {isFirstSetup ? 'Create Trip Organizer Account' : 'Join Gang to Enter'}
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-300 mt-2">
           {isFirstSetup
             ? 'No trip members exist yet. The first registered account becomes Super Admin.'
-            : 'Logins are restricted to verified Araku Valley 2026 trip members only.'}
+            : 'Sign in or join with your trip invite code before entering the Araku Adventure 2026 homepage.'}
         </p>
       </div>
 

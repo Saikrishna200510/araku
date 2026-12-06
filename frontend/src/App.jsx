@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bell } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
@@ -57,16 +57,16 @@ export default function App() {
                 <Navbar />
                 <main className="flex-1">
                   <Routes>
-                    <Route path="/" element={<HomePage />} />
                     <Route path="/auth" element={<AuthPage />} />
-                    <Route path="/members" element={<MembersPage />} />
-                    <Route path="/itinerary" element={<ItineraryPage />} />
-                    <Route path="/gallery" element={<GalleryPage />} />
-                    <Route path="/games" element={<GamesHubPage />} />
-                    <Route path="/budget" element={<BudgetPage />} />
-                    <Route path="/feed" element={<FeedPage />} />
-                    <Route path="/food" element={<FoodPage />} />
-                    <Route path="/extras" element={<ExtrasPage />} />
+                    <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
+                    <Route path="/members" element={<ProtectedRoute><MembersPage /></ProtectedRoute>} />
+                    <Route path="/itinerary" element={<ProtectedRoute><ItineraryPage /></ProtectedRoute>} />
+                    <Route path="/gallery" element={<ProtectedRoute><GalleryPage /></ProtectedRoute>} />
+                    <Route path="/games" element={<ProtectedRoute><GamesHubPage /></ProtectedRoute>} />
+                    <Route path="/budget" element={<ProtectedRoute><BudgetPage /></ProtectedRoute>} />
+                    <Route path="/feed" element={<ProtectedRoute><FeedPage /></ProtectedRoute>} />
+                    <Route path="/food" element={<ProtectedRoute><FoodPage /></ProtectedRoute>} />
+                    <Route path="/extras" element={<ProtectedRoute><ExtrasPage /></ProtectedRoute>} />
                     <Route
                       path="/admin"
                       element={
@@ -75,6 +75,7 @@ export default function App() {
                         </ProtectedRoute>
                       }
                     />
+                    <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>
                 </main>
                 <Footer />
