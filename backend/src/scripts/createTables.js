@@ -1,4 +1,8 @@
-import { CreateTableCommand, ListTablesCommand } from '@aws-sdk/client-dynamodb';
+import {
+  CreateTableCommand,
+  ListTablesCommand,
+  waitUntilTableExists,
+} from '@aws-sdk/client-dynamodb';
 import { dynamoClient } from '../config/aws.js';
 import { env } from '../config/env.js';
 import { TABLES } from '../models/tables.js';
@@ -6,6 +10,7 @@ import { TABLES } from '../models/tables.js';
 async function createAllTables() {
   const existing = await dynamoClient.send(new ListTablesCommand({}));
   const existingSet = new Set(existing.TableNames || []);
+  const createdNames = [];
 
   for (const meta of Object.values(TABLES)) {
     const tableName = `${env.dynamoPrefix}${meta.name}`;
@@ -22,7 +27,16 @@ async function createAllTables() {
         BillingMode: 'PAY_PER_REQUEST',
       })
     );
-    console.log(`+ Created DynamoDB Table: ${tableName} (PK: ${meta.pk})`);
+    createdNames.push(tableName);
+    console.log(`+ Creating DynamoDB Table (${env.awsRegion}): ${tableName} (PK: ${meta.pk})`);
+  }
+
+  for (const tableName of createdNames) {
+    await waitUntilTableExists(
+      { client: dynamoClient, maxWaitTime: 60 },
+      { TableName: tableName }
+    );
+    console.log(`✓ Active: ${tableName}`);
   }
 }
 
