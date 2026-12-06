@@ -36,10 +36,14 @@ export default function AdminDashboardPage() {
   const [annMsg, setAnnMsg] = useState('');
   const [annPriority, setAnnPriority] = useState('high');
 
+  const [gameQuestions, setGameQuestions] = useState([]);
+  const [qGameId, setQGameId] = useState('araku-quiz');
+  const [qType, setQType] = useState('truth');
   const [quizPrompt, setQuizPrompt] = useState('');
   const [quizOpts, setQuizOpts] = useState('');
   const [quizCorrect, setQuizCorrect] = useState(0);
   const [quizFact, setQuizFact] = useState('');
+  const [qOptionB, setQOptionB] = useState('');
 
   const [achTitle, setAchTitle] = useState('');
   const [achDesc, setAchDesc] = useState('');
@@ -50,8 +54,12 @@ export default function AdminDashboardPage() {
 
   const loadAdmin = async () => {
     try {
-      const data = await api.get('/api/admin/overview');
+      const [data, gamesRes] = await Promise.all([
+        api.get('/api/admin/overview'),
+        api.get('/api/games'),
+      ]);
       setOverview(data);
+      setGameQuestions(gamesRes.questions || []);
       setApiError('');
     } catch (err) {
       setApiError(err.message);
@@ -107,20 +115,40 @@ export default function AdminDashboardPage() {
     refreshTrip();
   };
 
-  const addQuizQuestion = async (e) => {
+  const addGameQuestion = async (e) => {
     e.preventDefault();
-    const options = quizOpts.split(',').map((s) => s.trim()).filter(Boolean);
-    await api.post('/api/games/questions', {
-      gameId: 'araku-quiz',
-      prompt: quizPrompt,
-      options,
-      correctIndex: Number(quizCorrect),
-      funFact: quizFact,
-    });
+    const payload = { gameId: qGameId };
+    if (qGameId === 'truth-or-dare') {
+      payload.type = qType;
+      payload.prompt = quizPrompt;
+    } else if (qGameId === 'never-have-i-ever') {
+      payload.prompt = quizPrompt;
+    } else if (qGameId === 'would-you-rather') {
+      payload.optionA = quizPrompt;
+      payload.optionB = qOptionB;
+    } else if (qGameId === 'dumb-charades') {
+      payload.movie = quizPrompt;
+      payload.language = quizFact || 'Telugu';
+      payload.difficulty = 'Medium';
+    } else {
+      const options = quizOpts.split(',').map((s) => s.trim()).filter(Boolean);
+      payload.prompt = quizPrompt;
+      payload.options = options;
+      payload.correctIndex = Number(quizCorrect);
+      payload.funFact = quizFact;
+      if (qGameId === 'who-knows-me-best') payload.targetFriend = quizFact || 'Squad';
+    }
+    await api.post('/api/games/questions', payload);
     setQuizPrompt('');
     setQuizOpts('');
     setQuizFact('');
-    showToast('Quiz Question Added', 'Now live in Araku Quiz!');
+    setQOptionB('');
+    showToast('Question Added', `Added to ${qGameId}`);
+    loadAdmin();
+  };
+
+  const deleteGameQuestion = async (id) => {
+    await api.del(`/api/games/questions/${id}`);
     loadAdmin();
   };
 
@@ -301,49 +329,103 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <GlassCard hover={false} className="lg:col-span-4 space-y-4">
           <h2 className="font-display font-bold text-xl flex items-center gap-2">
-            <Gamepad2 className="w-5 h-5 text-sky-500" /> Add Quiz Question ({stats.questionsCount})
+            <Gamepad2 className="w-5 h-5 text-sky-500" /> Manage Questions ({stats.questionsCount})
           </h2>
-          <form onSubmit={addQuizQuestion} className="space-y-3">
+          <form onSubmit={addGameQuestion} className="space-y-2.5">
+            <select
+              value={qGameId}
+              onChange={(e) => setQGameId(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
+            >
+              <option value="araku-quiz">Araku Quiz</option>
+              <option value="truth-or-dare">Truth or Dare</option>
+              <option value="never-have-i-ever">Never Have I Ever</option>
+              <option value="who-knows-me-best">Who Knows Me Best?</option>
+              <option value="would-you-rather">Would You Rather?</option>
+              <option value="dumb-charades">Dumb Charades</option>
+            </select>
+
+            {qGameId === 'truth-or-dare' && (
+              <select
+                value={qType}
+                onChange={(e) => setQType(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
+              >
+                <option value="truth">Truth</option>
+                <option value="dare">Dare</option>
+              </select>
+            )}
+
             <input
               required
               value={quizPrompt}
               onChange={(e) => setQuizPrompt(e.target.value)}
-              placeholder="Question prompt..."
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              placeholder={
+                qGameId === 'would-you-rather'
+                  ? 'Option A...'
+                  : qGameId === 'dumb-charades'
+                  ? 'Movie title...'
+                  : 'Question or prompt...'
+              }
+              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
             />
-            <input
-              required
-              value={quizOpts}
-              onChange={(e) => setQuizOpts(e.target.value)}
-              placeholder="4 options comma separated"
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
-            />
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold mb-1">Correct Index (0-3)</label>
+
+            {qGameId === 'would-you-rather' && (
+              <input
+                required
+                value={qOptionB}
+                onChange={(e) => setQOptionB(e.target.value)}
+                placeholder="Option B..."
+                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
+              />
+            )}
+
+            {(qGameId === 'araku-quiz' || qGameId === 'who-knows-me-best') && (
+              <>
                 <input
-                  type="number"
-                  min={0}
-                  max={3}
-                  value={quizCorrect}
-                  onChange={(e) => setQuizCorrect(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+                  required
+                  value={quizOpts}
+                  onChange={(e) => setQuizOpts(e.target.value)}
+                  placeholder="Options comma separated"
+                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-bold mb-1">Fun Fact</label>
-                <input
-                  value={quizFact}
-                  onChange={(e) => setQuizFact(e.target.value)}
-                  placeholder="Optional trivia note"
-                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
-                />
-              </div>
-            </div>
-            <button type="submit" className="w-full py-2.5 rounded-xl bg-sky-600 text-white font-bold text-sm inline-flex items-center justify-center gap-1.5">
-              <Plus className="w-4 h-4" /> Add Quiz Question
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="number"
+                    min={0}
+                    max={3}
+                    value={quizCorrect}
+                    onChange={(e) => setQuizCorrect(e.target.value)}
+                    placeholder="Correct index (0-3)"
+                    className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
+                  />
+                  <input
+                    value={quizFact}
+                    onChange={(e) => setQuizFact(e.target.value)}
+                    placeholder={qGameId === 'who-knows-me-best' ? 'Target friend' : 'Fun fact'}
+                    className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
+                  />
+                </div>
+              </>
+            )}
+
+            <button type="submit" className="w-full py-2.5 rounded-xl bg-sky-600 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5">
+              <Plus className="w-4 h-4" /> Add Question
             </button>
           </form>
+
+          <div className="space-y-1.5 max-h-32 overflow-y-auto pt-1">
+            {gameQuestions
+              .filter((q) => q.gameId === qGameId)
+              .map((q) => (
+                <div key={q.questionId} className="flex items-center justify-between gap-2 text-[11px] p-2 rounded-lg bg-slate-100 dark:bg-slate-800">
+                  <span className="truncate">{q.prompt || q.optionA || q.movie || q.clue}</span>
+                  <button onClick={() => deleteGameQuestion(q.questionId)} className="text-rose-500 shrink-0">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+          </div>
         </GlassCard>
 
         <GlassCard hover={false} className="lg:col-span-4 space-y-4">

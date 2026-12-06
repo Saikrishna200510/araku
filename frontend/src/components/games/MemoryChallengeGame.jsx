@@ -7,7 +7,7 @@ export default function MemoryChallengeGame({
   currentPlayer,
   onAwardPoint,
   onQuestionAdded,
-  isAuthenticated,
+  isAdmin,
 }) {
   const [idx, setIdx] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(6);
@@ -49,7 +49,7 @@ export default function MemoryChallengeGame({
 
   const addChallenge = async (e) => {
     e.preventDefault();
-    if (!file || !prompt.trim() || !isAuthenticated) return;
+    if (!file || !prompt.trim() || !isAdmin) return;
     const fd = new FormData();
     fd.append('file', file);
     const uploaded = await api.post('/api/gallery/upload-local', fd);
@@ -142,11 +142,13 @@ export default function MemoryChallengeGame({
         </>
       ) : (
         <div className="p-8 rounded-3xl bg-slate-100 dark:bg-slate-800/70 text-sm text-slate-500">
-          No Memory Challenge photos yet. Upload a trip photo and question below!
+          {isAdmin
+            ? 'No Memory Challenge photos yet. Upload a trip photo and question below!'
+            : 'No Memory Challenge photos yet. Ask an Admin to add challenges!'}
         </div>
       )}
 
-      {isAuthenticated && (
+      {isAdmin && (
         <form onSubmit={addChallenge} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2 text-left">
           <div className="text-xs font-bold">Add Memory Photo Challenge</div>
           <input

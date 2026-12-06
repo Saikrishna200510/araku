@@ -8,7 +8,7 @@ export default function GuessTheFriendGame({
   currentPlayer,
   onAwardPoint,
   onQuestionAdded,
-  isAuthenticated,
+  isAdmin,
 }) {
   const [idx, setIdx] = useState(0);
   const [guess, setGuess] = useState(null);
@@ -29,7 +29,7 @@ export default function GuessTheFriendGame({
 
   const addMystery = async (e) => {
     e.preventDefault();
-    if (!clue.trim() || !answerName.trim() || !isAuthenticated) return;
+    if (!clue.trim() || !answerName.trim() || !isAdmin) return;
     let image = friends.find((f) => f.name === answerName)?.avatar || '';
     if (imageFile) {
       const fd = new FormData();
@@ -115,11 +115,13 @@ export default function GuessTheFriendGame({
         </>
       ) : (
         <div className="p-8 rounded-3xl bg-slate-100 dark:bg-slate-800/70 text-sm text-slate-500">
-          No Guess the Friend cards yet. Upload a funny throwback photo & clue below!
+          {isAdmin
+            ? 'No Guess the Friend cards yet. Upload a funny throwback photo & clue below!'
+            : 'No Guess the Friend cards yet. Ask an Admin to add cards!'}
         </div>
       )}
 
-      {isAuthenticated && (
+      {isAdmin && (
         <form onSubmit={addMystery} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2 text-left">
           <div className="text-xs font-bold">Add Mystery Photo & Clue</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

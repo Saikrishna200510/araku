@@ -12,7 +12,7 @@ export default function TruthOrDareGame({
   onQuestionAdded,
   onAwardPoint,
   currentPlayer,
-  isAuthenticated,
+  isAdmin,
 }) {
   const [mode, setMode] = useState('truth');
   const [spinning, setSpinning] = useState(false);
@@ -54,7 +54,7 @@ export default function TruthOrDareGame({
 
   const addCustom = async (e) => {
     e.preventDefault();
-    if (!customPrompt.trim() || !isAuthenticated) return;
+    if (!customPrompt.trim() || !isAdmin) return;
     await api.post('/api/games/questions', {
       gameId: 'truth-or-dare',
       type: customType,
@@ -121,7 +121,9 @@ export default function TruthOrDareGame({
             <p className="text-xl sm:text-2xl font-display font-bold my-4 leading-snug">
               {currentPrompt
                 ? currentPrompt.prompt
-                : 'Add custom truths/dares below and click Spin Truth or Spin Dare!'}
+                : isAdmin
+                ? 'Add truths/dares below and click Spin Truth or Spin Dare!'
+                : 'Click Spin Truth or Spin Dare to play!'}
             </p>
 
             {currentPrompt?.questionId && selectedPlayer && (
@@ -136,7 +138,7 @@ export default function TruthOrDareGame({
             )}
           </div>
 
-          {isAuthenticated && (
+          {isAdmin && (
             <form onSubmit={addCustom} className="flex flex-wrap gap-2">
               <select
                 value={customType}

@@ -8,7 +8,7 @@ export default function ArakuQuizGame({
   currentPlayer,
   onAwardPoint,
   onQuestionAdded,
-  isAuthenticated,
+  isAdmin,
 }) {
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState(null);
@@ -39,7 +39,7 @@ export default function ArakuQuizGame({
   const addQuestion = async (e) => {
     e.preventDefault();
     const options = opts.split(',').map((s) => s.trim()).filter(Boolean);
-    if (!prompt.trim() || options.length < 2 || !isAuthenticated) return;
+    if (!prompt.trim() || options.length < 2 || !isAdmin) return;
     await api.post('/api/games/questions', {
       gameId: 'araku-quiz',
       prompt,
@@ -105,11 +105,13 @@ export default function ArakuQuizGame({
         </>
       ) : (
         <div className="p-8 rounded-3xl bg-slate-100 dark:bg-slate-800/70 text-center text-sm text-slate-500">
-          No Araku Quiz questions yet. Add trivia questions below or in the Admin Dashboard!
+          {isAdmin
+            ? 'No Araku Quiz questions yet. Add trivia questions below or in the Admin Dashboard!'
+            : 'No Araku Quiz questions yet. Ask an Admin to add trivia questions!'}
         </div>
       )}
 
-      {isAuthenticated && (
+      {isAdmin && (
         <form onSubmit={addQuestion} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
           <div className="text-xs font-bold">Add Trivia Question</div>
           <input

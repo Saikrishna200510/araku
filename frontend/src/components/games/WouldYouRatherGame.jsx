@@ -9,7 +9,7 @@ export default function WouldYouRatherGame({
   socket,
   currentPlayer,
   onQuestionAdded,
-  isAuthenticated,
+  isAdmin,
 }) {
   const [localIdx, setLocalIdx] = useState(0);
   const [optionA, setOptionA] = useState('');
@@ -37,7 +37,7 @@ export default function WouldYouRatherGame({
 
   const addDilemma = async (e) => {
     e.preventDefault();
-    if (!optionA.trim() || !optionB.trim() || !isAuthenticated) return;
+    if (!optionA.trim() || !optionB.trim() || !isAdmin) return;
     await api.post('/api/games/questions', {
       gameId: 'would-you-rather',
       optionA,
@@ -111,11 +111,13 @@ export default function WouldYouRatherGame({
         </>
       ) : (
         <div className="p-8 rounded-3xl bg-slate-100 dark:bg-slate-800/70 text-center text-sm text-slate-500">
-          No Would You Rather dilemmas yet. Create one below!
+          {isAdmin
+            ? 'No Would You Rather dilemmas yet. Create one below!'
+            : 'No Would You Rather dilemmas yet. Ask an Admin to add dilemmas!'}
         </div>
       )}
 
-      {isAuthenticated && (
+      {isAdmin && (
         <form onSubmit={addDilemma} className="grid grid-cols-1 sm:grid-cols-5 gap-2">
           <input
             required

@@ -10,7 +10,7 @@ export default function NeverHaveIEverGame({
   currentPlayer,
   onAwardPoint,
   onQuestionAdded,
-  isAuthenticated,
+  isAdmin,
 }) {
   const [localIdx, setLocalIdx] = useState(0);
   const [newPrompt, setNewPrompt] = useState('');
@@ -43,7 +43,7 @@ export default function NeverHaveIEverGame({
 
   const addPrompt = async (e) => {
     e.preventDefault();
-    if (!newPrompt.trim() || !isAuthenticated) return;
+    if (!newPrompt.trim() || !isAdmin) return;
     await api.post('/api/games/questions', {
       gameId: 'never-have-i-ever',
       prompt: newPrompt,
@@ -103,11 +103,13 @@ export default function NeverHaveIEverGame({
         </>
       ) : (
         <div className="p-8 rounded-3xl bg-slate-100 dark:bg-slate-800/70 text-center text-sm text-slate-500">
-          No Never Have I Ever prompts yet. Add your first prompt below!
+          {isAdmin
+            ? 'No Never Have I Ever prompts yet. Add your first prompt below!'
+            : 'No Never Have I Ever prompts yet. Ask an Admin to add prompts!'}
         </div>
       )}
 
-      {isAuthenticated && (
+      {isAdmin && (
         <form onSubmit={addPrompt} className="flex gap-2">
           <input
             value={newPrompt}

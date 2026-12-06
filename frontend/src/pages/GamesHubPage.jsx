@@ -46,7 +46,7 @@ const ICON_MAP = {
 };
 
 export default function GamesHubPage() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isAdmin } = useAuth();
   const { friends, destinations } = useTrip();
   const { socket, showToast } = useSocket();
 
@@ -276,7 +276,7 @@ export default function GamesHubPage() {
             onQuestionAdded={loadGamesData}
             onAwardPoint={awardPoint}
             currentPlayer={currentPlayer}
-            isAuthenticated={isAuthenticated}
+            isAdmin={isAdmin}
           />
         )}
         {activeGame === 'never-have-i-ever' && (
@@ -288,7 +288,7 @@ export default function GamesHubPage() {
             currentPlayer={currentPlayer}
             onAwardPoint={awardPoint}
             onQuestionAdded={loadGamesData}
-            isAuthenticated={isAuthenticated}
+            isAdmin={isAdmin}
           />
         )}
         {activeGame === 'who-knows-me-best' && (
@@ -297,7 +297,7 @@ export default function GamesHubPage() {
             currentPlayer={currentPlayer}
             onAwardPoint={awardPoint}
             onQuestionAdded={loadGamesData}
-            isAuthenticated={isAuthenticated}
+            isAdmin={isAdmin}
           />
         )}
         {activeGame === 'guess-the-friend' && (
@@ -307,7 +307,7 @@ export default function GamesHubPage() {
             currentPlayer={currentPlayer}
             onAwardPoint={awardPoint}
             onQuestionAdded={loadGamesData}
-            isAuthenticated={isAuthenticated}
+            isAdmin={isAdmin}
           />
         )}
         {activeGame === 'spin-the-wheel' && (
@@ -329,7 +329,7 @@ export default function GamesHubPage() {
             socket={socket}
             currentPlayer={currentPlayer}
             onQuestionAdded={loadGamesData}
-            isAuthenticated={isAuthenticated}
+            isAdmin={isAdmin}
           />
         )}
         {activeGame === 'araku-quiz' && (
@@ -338,7 +338,7 @@ export default function GamesHubPage() {
             currentPlayer={currentPlayer}
             onAwardPoint={awardPoint}
             onQuestionAdded={loadGamesData}
-            isAuthenticated={isAuthenticated}
+            isAdmin={isAdmin}
           />
         )}
         {activeGame === 'mafia-werewolf' && (
@@ -356,7 +356,7 @@ export default function GamesHubPage() {
             currentPlayer={currentPlayer}
             onAwardPoint={awardPoint}
             onQuestionAdded={loadGamesData}
-            isAuthenticated={isAuthenticated}
+            isAdmin={isAdmin}
           />
         )}
         {activeGame === 'dumb-charades' && (
@@ -368,7 +368,7 @@ export default function GamesHubPage() {
             socket={socket}
             currentPlayer={currentPlayer}
             onQuestionAdded={loadGamesData}
-            isAuthenticated={isAuthenticated}
+            isAdmin={isAdmin}
           />
         )}
       </GlassCard>

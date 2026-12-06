@@ -10,7 +10,7 @@ export default function DumbCharadesGame({
   socket,
   currentPlayer,
   onQuestionAdded,
-  isAuthenticated,
+  isAdmin,
 }) {
   const [secretMovie, setSecretMovie] = useState(null);
   const [localTimer, setLocalTimer] = useState(60);
@@ -65,7 +65,7 @@ export default function DumbCharadesGame({
 
   const addMovie = async (e) => {
     e.preventDefault();
-    if (!movieName.trim() || !isAuthenticated) return;
+    if (!movieName.trim() || !isAdmin) return;
     await api.post('/api/games/questions', {
       gameId: 'dumb-charades',
       movie: movieName,
@@ -115,7 +115,9 @@ export default function DumbCharadesGame({
 
         {questions.length === 0 ? (
           <div className="py-6 text-sm text-slate-500">
-            No movies in the deck yet. Add movie names below to start!
+            {isAdmin
+              ? 'No movies in the deck yet. Add movie names below to start!'
+              : 'No movies in the deck yet. Ask an Admin to add movies!'}
           </div>
         ) : secretMovie && (charades.actorId === currentPlayer?.friendId || !charades.actorId) ? (
           <div className="py-4">
@@ -154,7 +156,7 @@ export default function DumbCharadesGame({
         </div>
       </div>
 
-      {isAuthenticated && (
+      {isAdmin && (
         <form onSubmit={addMovie} className="flex flex-wrap gap-2">
           <input
             required

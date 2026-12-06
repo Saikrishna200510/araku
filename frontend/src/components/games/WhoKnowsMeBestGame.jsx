@@ -7,7 +7,7 @@ export default function WhoKnowsMeBestGame({
   currentPlayer,
   onAwardPoint,
   onQuestionAdded,
-  isAuthenticated,
+  isAdmin,
 }) {
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState(null);
@@ -38,7 +38,7 @@ export default function WhoKnowsMeBestGame({
   const addQuestion = async (e) => {
     e.preventDefault();
     const options = optsText.split(',').map((s) => s.trim()).filter(Boolean);
-    if (!prompt.trim() || options.length < 2 || !isAuthenticated) return;
+    if (!prompt.trim() || options.length < 2 || !isAdmin) return;
     await api.post('/api/games/questions', {
       gameId: 'who-knows-me-best',
       targetFriend: targetFriend || currentPlayer?.name || 'Squad',
@@ -101,11 +101,13 @@ export default function WhoKnowsMeBestGame({
         </>
       ) : (
         <div className="p-8 rounded-3xl bg-slate-100 dark:bg-slate-800/70 text-center text-sm text-slate-500">
-          No Who Knows Me Best questions yet. Add one below!
+          {isAdmin
+            ? 'No Who Knows Me Best questions yet. Add one below!'
+            : 'No Who Knows Me Best questions yet. Ask an Admin to add questions!'}
         </div>
       )}
 
-      {isAuthenticated && (
+      {isAdmin && (
         <form onSubmit={addQuestion} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
           <div className="text-xs font-bold">Add Question About a Friend</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

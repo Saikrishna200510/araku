@@ -1,7 +1,7 @@
 import express from 'express';
 import { v4 as uuid } from 'uuid';
 import { db } from '../config/db.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAdmin, requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -31,8 +31,8 @@ router.get('/:gameId/questions', async (req, res) => {
   res.json({ questions });
 });
 
-// Add custom Truth/Dare, Quiz, Never Have I Ever, or Would You Rather question
-router.post('/questions', requireAuth, async (req, res) => {
+// Add custom Truth/Dare, Quiz, Never Have I Ever, or Would You Rather question (Admin only)
+router.post('/questions', requireAuth, requireAdmin, async (req, res) => {
   const q = {
     questionId: `gq-${uuid().slice(0, 8)}`,
     ...req.body,
@@ -43,7 +43,13 @@ router.post('/questions', requireAuth, async (req, res) => {
   res.status(201).json({ question: q });
 });
 
-router.delete('/questions/:id', requireAuth, async (req, res) => {
+router.put('/questions/:id', requireAuth, requireAdmin, async (req, res) => {
+  const updated = await db.update('GameQuestions', req.params.id, req.body);
+  if (!updated) return res.status(404).json({ error: 'Question not found' });
+  res.json({ question: updated });
+});
+
+router.delete('/questions/:id', requireAuth, requireAdmin, async (req, res) => {
   await db.delete('GameQuestions', req.params.id);
   res.json({ success: true });
 });
