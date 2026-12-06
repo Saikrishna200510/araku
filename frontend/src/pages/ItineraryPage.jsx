@@ -16,6 +16,7 @@ import {
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
+import { useTrip } from '../context/TripContext';
 import GlassCard from '../components/common/GlassCard';
 import Modal from '../components/common/Modal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -23,16 +24,25 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
 const LOCAL_IMAGES = [
   { label: 'Araku Valley Sunrise', value: '/images/hero-araku.png' },
   { label: 'Borra Caves', value: '/images/borra-caves.png' },
+  { label: 'Katiki Waterfalls', value: '/images/katiki-waterfalls.png' },
   { label: 'Galikonda Viewpoint', value: '/images/galikonda-viewpoint.png' },
+  { label: 'Wooden Bridge', value: '/images/wooden-bridge.png' },
   { label: 'Coffee Plantations', value: '/images/coffee-plantations.png' },
-  { label: 'Padmapuram Gardens', value: '/images/padmapuram-gardens.png' },
-  { label: 'Tribal Museum', value: '/images/tribal-museum.png' },
+  { label: 'Chocolate Factory', value: '/images/chocolate-factory.png' },
+  { label: 'Vanjangi Sunrise', value: '/images/vanjangi-sunrise.png' },
   { label: 'Chaparai Waterfalls', value: '/images/chaparai-waterfalls.png' },
+  { label: 'Araku Pinery', value: '/images/araku-pinery.png' },
+  { label: 'Tribal Museum', value: '/images/tribal-museum.png' },
+  { label: 'RK Beach', value: '/images/rk-beach.png' },
+  { label: 'Kursura Submarine', value: '/images/kursura-submarine.png' },
+  { label: 'Kailasagiri', value: '/images/kailasagiri.png' },
+  { label: 'Fishing Harbour', value: '/images/fishing-harbour.png' },
 ];
 
 export default function ItineraryPage() {
   const { isAuthenticated, isAdmin } = useAuth();
   const { socket, showToast } = useSocket();
+  const { trip } = useTrip();
   const [days, setDays] = useState([]);
   const [destinations, setDestinations] = useState([]);
   const [activeDay, setActiveDay] = useState('all');
@@ -247,9 +257,46 @@ export default function ItineraryPage() {
         )}
       </div>
 
+      {/* Route Overview & Total Distance Card */}
+      {trip?.routeSummary && (
+        <GlassCard hover={false} className="bg-gradient-to-br from-emerald-950/90 to-slate-900 text-white border-emerald-700/60 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-orange-400">
+                {trip.transportMode || '3 Days Road Trip'}
+              </span>
+              <h2 className="text-xl sm:text-2xl font-black font-display mt-0.5">
+                {trip.routeSummary}
+              </h2>
+            </div>
+            {trip.totalDistance && (
+              <div className="px-4 py-2 rounded-2xl bg-orange-500 text-white font-display font-black text-sm shadow">
+                Total Distance: {trip.totalDistance}
+              </div>
+            )}
+          </div>
+
+          {trip.routeLegs?.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {trip.routeLegs.map((leg, i) => (
+                <span key={i} className="text-xs px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 font-semibold">
+                  {leg}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {trip.tripNote && (
+            <div className="p-3 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-200 text-xs font-bold">
+              NOTE: {trip.tripNote}
+            </div>
+          )}
+        </GlassCard>
+      )}
+
       {/* Day-wise Schedule Timeline */}
       {days.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {days.map((day) => (
             <GlassCard
               key={day.dayId}
