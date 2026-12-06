@@ -24,8 +24,13 @@ router.get('/', async (_req, res) => {
   });
 });
 
-// Live Araku Valley Weather (Open-Meteo live fetch only — no mock numbers)
+let weatherCache = { data: null, expiresAt: 0 };
+
+// Live Araku Valley Weather (10-minute in-memory cache; Open-Meteo live fetch only)
 router.get('/weather', async (_req, res) => {
+  if (weatherCache.data && Date.now() < weatherCache.expiresAt) {
+    return res.json(weatherCache.data);
+  }
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 4000);
@@ -36,7 +41,7 @@ router.get('/weather', async (_req, res) => {
     clearTimeout(timeout);
     if (resp.ok) {
       const data = await resp.json();
-      return res.json({
+      const payload = {
         available: true,
         source: 'live',
         location: 'Araku Valley (911m)',
@@ -53,7 +58,9 @@ router.get('/weather', async (_req, res) => {
           minC: Math.round(data.daily.temperature_2m_min[idx]),
           rainChance: data.daily.precipitation_probability_max[idx] ?? 0,
         })),
-      });
+      };
+      weatherCache = { data: payload, expiresAt: Date.now() + 10 * 60 * 1000 };
+      return res.json(payload);
     }
   } catch {
     // Live weather unavailable offline

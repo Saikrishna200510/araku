@@ -45,7 +45,9 @@ function flushLocalStore() {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
-  fs.writeFileSync(DB_FILE, JSON.stringify(memoryStore, null, 2));
+  const tmpFile = `${DB_FILE}.${process.pid}.tmp`;
+  fs.writeFileSync(tmpFile, JSON.stringify(memoryStore, null, 2));
+  fs.renameSync(tmpFile, DB_FILE);
 }
 
 function getTableMeta(tableName) {

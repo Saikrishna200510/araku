@@ -9,7 +9,7 @@ import { Server } from 'socket.io';
 import { env } from './src/config/env.js';
 import { initializeDatabase } from './src/models/initDb.js';
 import { apiLimiter } from './src/middleware/rateLimiter.js';
-import { errorHandler } from './src/middleware/errorHandler.js';
+import { errorHandler, wrapRouter } from './src/middleware/errorHandler.js';
 import { initSocket } from './src/socket/index.js';
 
 import authRoutes from './src/routes/auth.js';
@@ -57,6 +57,8 @@ app.use('/api', apiLimiter);
 
 app.use('/uploads', express.static(path.resolve(__dirname, 'uploads')));
 
+app.get('/favicon.ico', (_req, res) => res.status(204).end());
+
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
@@ -67,19 +69,31 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-app.use('/api/auth', authRoutes);
-app.use('/api/trip', tripRoutes);
-app.use('/api/friends', friendsRoutes);
-app.use('/api/itinerary', itineraryRoutes);
-app.use('/api/gallery', galleryRoutes);
-app.use('/api/games', gamesRoutes);
-app.use('/api/expenses', expensesRoutes);
-app.use('/api/feed', feedRoutes);
-app.use('/api/food', foodRoutes);
-app.use('/api/extras', extrasRoutes);
-app.use('/api/admin', adminRoutes);
+app.use('/api/auth', wrapRouter(authRoutes));
+app.use('/api/trip', wrapRouter(tripRoutes));
+app.use('/api/friends', wrapRouter(friendsRoutes));
+app.use('/api/itinerary', wrapRouter(itineraryRoutes));
+app.use('/api/gallery', wrapRouter(galleryRoutes));
+app.use('/api/games', wrapRouter(gamesRoutes));
+app.use('/api/expenses', wrapRouter(expensesRoutes));
+app.use('/api/feed', wrapRouter(feedRoutes));
+app.use('/api/food', wrapRouter(foodRoutes));
+app.use('/api/extras', wrapRouter(extrasRoutes));
+app.use('/api/admin', wrapRouter(adminRoutes));
+
+app.use('/api/*', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found' });
+});
 
 app.use(errorHandler);
+
+process.on('unhandledRejection', (reason) => {
+  console.error('[UnhandledRejection]', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('[UncaughtException]', err);
+});
 
 async function bootstrap() {
   await initializeDatabase();

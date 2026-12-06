@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api } from '../services/api';
+import { useAuth } from './AuthContext';
 
 const TripContext = createContext(null);
 
@@ -28,10 +29,20 @@ export function TripProvider({ children }) {
   const [destinations, setDestinations] = useState([]);
   const [friends, setFriends] = useState([]);
   const [weather, setWeather] = useState(null);
+  const { isAuthenticated } = useAuth();
   const [apiConnected, setApiConnected] = useState(true);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const refreshTrip = useCallback(async () => {
+    if (!isAuthenticated) {
+      setDestinations([]);
+      setFriends([]);
+      setWeather(null);
+      setApiConnected(true);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
     try {
       const [tripRes, friendsRes, weatherRes] = await Promise.all([
         api.get('/api/trip'),
@@ -50,7 +61,7 @@ export function TripProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAuthenticated]);
 
   useEffect(() => {
     refreshTrip();

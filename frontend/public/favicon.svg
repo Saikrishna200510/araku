@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="araku-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#052e22" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="araku-sun" x1="32" y1="12" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#araku-bg)" />
+  <circle cx="44" cy="20" r="7" fill="url(#araku-sun)" />
+  <path d="M8 48L24 24L36 40L44 30L56 48H8Z" fill="#ecfdf5" fill-opacity="0.95" />
+  <path d="M24 24L31 35L24 32L18 36L24 24Z" fill="#a7f3d0" />
+</svg>

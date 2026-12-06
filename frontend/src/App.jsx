@@ -9,6 +9,7 @@ import { TripProvider } from './context/TripContext';
 import SidebarNav from './components/layout/SidebarNav';
 import Footer from './components/layout/Footer';
 import ProtectedRoute from './components/layout/ProtectedRoute';
+import ErrorBoundary from './components/common/ErrorBoundary';
 
 import HomePage from './pages/HomePage';
 import AuthPage from './pages/AuthPage';
@@ -88,9 +89,11 @@ export default function App() {
       <AuthProvider>
         <SocketProvider>
           <TripProvider>
-            <BrowserRouter>
-              <AppShell />
-            </BrowserRouter>
+            <ErrorBoundary>
+              <BrowserRouter>
+                <AppShell />
+              </BrowserRouter>
+            </ErrorBoundary>
           </TripProvider>
         </SocketProvider>
       </AuthProvider>
