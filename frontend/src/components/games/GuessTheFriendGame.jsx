@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, Plus, UserSearch } from 'lucide-react';
-import { api } from '../../services/api';
+import { api, resolveMediaUrl } from '../../services/api';
 
 export default function GuessTheFriendGame({
   questions,
@@ -64,7 +64,7 @@ export default function GuessTheFriendGame({
             </div>
             {q.image && (
               <img
-                src={q.image}
+                src={resolveMediaUrl(q.image)}
                 alt="Mystery friend"
                 className={`w-36 h-36 mx-auto rounded-3xl bg-white p-2 object-cover shadow-xl transition duration-500 ${
                   guess ? 'blur-0 scale-105' : 'blur-[3px]'

@@ -14,7 +14,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, resolveMediaUrl } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useTrip } from '../context/TripContext';
 import { useSocket } from '../context/SocketContext';
@@ -240,7 +240,7 @@ export default function GalleryPage() {
                 : 'glass border-transparent'
             }`}
           >
-            <img src={a.coverImage} alt={a.title} className="w-7 h-7 rounded-lg object-cover" />
+            <img src={resolveMediaUrl(a.coverImage)} alt={a.title} className="w-7 h-7 rounded-lg object-cover" />
             <span>{a.title}</span>
           </button>
         ))}
@@ -321,9 +321,9 @@ export default function GalleryPage() {
                     className="relative h-56 cursor-pointer overflow-hidden"
                   >
                     <img
-                      src={p.url}
+                      src={resolveMediaUrl(p.url)}
                       alt={p.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 bg-emerald-950/20"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
                     <div className="absolute bottom-2.5 left-3 right-3 text-white">
@@ -349,8 +349,10 @@ export default function GalleryPage() {
                       </button>
                     </div>
                     <a
-                      href={p.url}
+                      href={resolveMediaUrl(p.url)}
                       download={`${p.title || 'araku-memory'}.png`}
+                      target="_blank"
+                      rel="noreferrer"
                       className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800"
                       title="Download photo"
                     >
@@ -383,7 +385,7 @@ export default function GalleryPage() {
                       onClick={() => setLightboxPhoto(p)}
                       className="p-3 cursor-pointer flex gap-3 items-center"
                     >
-                      <img src={p.url} alt={p.title} className="w-20 h-20 rounded-xl object-cover shrink-0" />
+                      <img src={resolveMediaUrl(p.url)} alt={p.title} className="w-20 h-20 rounded-xl object-cover shrink-0 bg-emerald-950/20" />
                       <div className="min-w-0">
                         <div className="font-bold text-sm truncate">{p.title}</div>
                         <div className="text-xs text-slate-500">{p.uploadedByName}</div>
@@ -407,8 +409,8 @@ export default function GalleryPage() {
             {videos.map((v) => (
               <GlassCard key={v.videoId} className="p-0 overflow-hidden">
                 <video
-                  src={v.url}
-                  poster={v.thumbnail}
+                  src={resolveMediaUrl(v.url)}
+                  poster={resolveMediaUrl(v.thumbnail)}
                   controls
                   className="w-full h-64 object-cover bg-black"
                 />
@@ -418,8 +420,10 @@ export default function GalleryPage() {
                     <p className="text-xs text-slate-500">{v.uploadedByName} • {v.date}</p>
                   </div>
                   <a
-                    href={v.url}
+                    href={resolveMediaUrl(v.url)}
                     download
+                    target="_blank"
+                    rel="noreferrer"
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-bold"
                   >
                     <Download className="w-3.5 h-3.5" /> Save
@@ -441,7 +445,7 @@ export default function GalleryPage() {
         {lightboxPhoto && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
             <div className="md:col-span-7 bg-slate-950 rounded-2xl overflow-hidden flex items-center justify-center">
-              <img src={lightboxPhoto.url} alt={lightboxPhoto.title} className="max-h-[65vh] w-full object-contain" />
+              <img src={resolveMediaUrl(lightboxPhoto.url)} alt={lightboxPhoto.title} className="max-h-[65vh] w-full object-contain" />
             </div>
             <div className="md:col-span-5 flex flex-col justify-between space-y-4">
               <div className="space-y-3">
@@ -459,8 +463,10 @@ export default function GalleryPage() {
                     {lightboxPhoto.likes?.length || 0} Likes
                   </button>
                   <a
-                    href={lightboxPhoto.url}
+                    href={resolveMediaUrl(lightboxPhoto.url)}
                     download={`${lightboxPhoto.title}.png`}
+                    target="_blank"
+                    rel="noreferrer"
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-bold"
                   >
                     <Download className="w-4 h-4" /> Download

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Brain, Eye, EyeOff, Plus } from 'lucide-react';
-import { api } from '../../services/api';
+import { api, resolveMediaUrl } from '../../services/api';
 
 export default function MemoryChallengeGame({
   questions,
@@ -90,7 +90,7 @@ export default function MemoryChallengeGame({
           {phase === 'memorize' ? (
             <div className="space-y-3">
               <div className="relative rounded-3xl overflow-hidden shadow-xl border-4 border-emerald-600">
-                <img src={q.image} alt="Memorize trip detail" className="w-full h-72 object-cover" />
+                <img src={resolveMediaUrl(q.image)} alt="Memorize trip detail" className="w-full h-72 object-cover" />
                 <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-slate-950/75 text-white text-xs font-bold flex items-center gap-1">
                   <Eye className="w-3.5 h-3.5" /> Study every detail!
                 </div>

@@ -12,7 +12,7 @@ import {
   Users,
   XCircle,
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, resolveMediaUrl } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useTrip } from '../context/TripContext';
 import GlassCard from '../components/common/GlassCard';
@@ -165,7 +165,7 @@ export default function MembersPage() {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <img
-                      src={f.avatar}
+                      src={resolveMediaUrl(f.avatar)}
                       alt={f.name}
                       className="w-16 h-16 rounded-2xl object-cover bg-emerald-50 border-2 border-emerald-400/50 shadow-md"
                     />
@@ -253,7 +253,7 @@ export default function MembersPage() {
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <img
-                src={selectedFriendGallery.avatar}
+                src={resolveMediaUrl(selectedFriendGallery.avatar)}
                 alt={selectedFriendGallery.name}
                 className="w-12 h-12 rounded-full"
               />
@@ -266,7 +266,7 @@ export default function MembersPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {selectedFriendGallery.galleryPhotos.map((p) => (
                   <div key={p.photoId} className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
-                    <img src={p.url} alt={p.title} className="w-full h-48 object-cover" />
+                    <img src={resolveMediaUrl(p.url)} alt={p.title} className="w-full h-48 object-cover" />
                     <div className="p-3">
                       <div className="font-bold text-sm">{p.title}</div>
                       <p className="text-xs text-slate-500 mt-0.5">{p.caption}</p>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Bell, CheckCheck, ImagePlus, MapPin, MessageCircle, Radio, Send, Trash2 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, resolveMediaUrl } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import GlassCard from '../components/common/GlassCard';
@@ -163,7 +163,7 @@ export default function FeedPage() {
           <GlassCard hover={false}>
             <form onSubmit={publishPost} className="space-y-3">
               <div className="flex items-start gap-3">
-                <img src={user.avatar} alt={user.name} className="w-10 h-10 rounded-full shrink-0" />
+                <img src={resolveMediaUrl(user.avatar)} alt={user.name} className="w-10 h-10 rounded-full shrink-0" />
                 <textarea
                   rows={2}
                   required
@@ -176,7 +176,7 @@ export default function FeedPage() {
 
               {imageUrl && (
                 <div className="relative rounded-xl overflow-hidden max-h-56">
-                  <img src={imageUrl} alt="Attachment" className="w-full h-56 object-cover" />
+                  <img src={resolveMediaUrl(imageUrl)} alt="Attachment" className="w-full h-56 object-cover" />
                   <button
                     type="button"
                     onClick={() => setImageUrl('')}
@@ -231,7 +231,7 @@ export default function FeedPage() {
               <GlassCard key={post.postId} hover={false} className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <img src={post.authorAvatar} alt={post.authorName} className="w-10 h-10 rounded-full bg-white" />
+                    <img src={resolveMediaUrl(post.authorAvatar)} alt={post.authorName} className="w-10 h-10 rounded-full bg-white" />
                     <div>
                       <div className="font-bold text-sm">{post.authorName}</div>
                       <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
@@ -254,7 +254,7 @@ export default function FeedPage() {
 
                 {post.image && (
                   <img
-                    src={post.image}
+                    src={resolveMediaUrl(post.image)}
                     alt="Trip update"
                     className="w-full max-h-96 object-cover rounded-2xl border border-slate-200/70 dark:border-slate-700/70"
                   />

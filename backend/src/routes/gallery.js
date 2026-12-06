@@ -31,16 +31,36 @@ const upload = multer({
   limits: { fileSize: 50 * 1024 * 1024 },
 });
 
+function normalizeMediaUrl(req, rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return rawUrl;
+  const host = req.get('host');
+  if (!host) return rawUrl;
+  const proto = String(req.get('x-forwarded-proto') || req.protocol || 'https')
+    .split(',')[0]
+    .trim();
+  if (rawUrl.startsWith('/uploads/')) {
+    return `${proto}://${host}${rawUrl}`;
+  }
+  return rawUrl;
+}
+
 const router = express.Router();
 
-router.get('/', async (_req, res) => {
-  const albums = await db.list('Albums');
-  const photos = (await db.list('Photos')).sort(
-    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-  );
-  const videos = (await db.list('Videos')).sort(
-    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-  );
+router.get('/', async (req, res) => {
+  const albums = (await db.list('Albums')).map((a) => ({
+    ...a,
+    coverImage: normalizeMediaUrl(req, a.coverImage),
+  }));
+  const photos = (await db.list('Photos'))
+    .map((p) => ({ ...p, url: normalizeMediaUrl(req, p.url) }))
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const videos = (await db.list('Videos'))
+    .map((v) => ({
+      ...v,
+      url: normalizeMediaUrl(req, v.url),
+      thumbnail: normalizeMediaUrl(req, v.thumbnail),
+    }))
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   res.json({ albums, photos, videos });
 });
 
@@ -99,12 +119,13 @@ router.post('/upload-local', requireAuth, upload.single('file'), async (req, res
   if (!req.file) {
     return res.status(400).json({ error: 'No media file uploaded' });
   }
-  const proto = req.get('x-forwarded-proto') || req.protocol;
+  const proto = String(req.get('x-forwarded-proto') || req.protocol || 'https')
+    .split(',')[0]
+    .trim();
   const host = req.get('host');
-  const publicUrl =
-    req.headers.origin && host
-      ? `${proto}://${host}/uploads/${req.file.filename}`
-      : `/uploads/${req.file.filename}`;
+  const publicUrl = host
+    ? `${proto}://${host}/uploads/${req.file.filename}`
+    : `/uploads/${req.file.filename}`;
   res.json({ publicUrl, filename: req.file.filename, mimetype: req.file.mimetype });
 });
 
