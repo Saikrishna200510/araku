@@ -28,6 +28,8 @@ export default function FeedPage() {
       setPosts(data.posts);
       setFeedNotifs(data.notifications);
       setNotifications(data.notifications);
+    } catch (err) {
+      showToast('Backend Offline', err.message);
     } finally {
       setLoading(false);
     }

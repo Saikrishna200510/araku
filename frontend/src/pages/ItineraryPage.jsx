@@ -64,6 +64,8 @@ export default function ItineraryPage() {
     scheduleText: '',
   });
 
+  const [apiError, setApiError] = useState('');
+
   const loadItinerary = async () => {
     try {
       const data = await api.get('/api/itinerary');
@@ -74,6 +76,9 @@ export default function ItineraryPage() {
       } else {
         setSelectedMapSpot(null);
       }
+      setApiError('');
+    } catch (err) {
+      setApiError(err.message);
     } finally {
       setLoading(false);
     }

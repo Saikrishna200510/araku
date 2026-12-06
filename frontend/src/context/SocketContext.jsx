@@ -10,8 +10,12 @@ export function SocketProvider({ children }) {
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
-    const baseUrl = import.meta.env.VITE_API_BASE_URL || undefined;
-    const s = io(baseUrl, {
+    const apiBase = import.meta.env.VITE_API_BASE_URL || '';
+    if (import.meta.env.PROD && !apiBase) {
+      return;
+    }
+
+    const s = io(apiBase || undefined, {
       transports: ['websocket', 'polling'],
       autoConnect: true,
     });

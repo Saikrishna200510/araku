@@ -53,6 +53,8 @@ export default function GalleryPage() {
   });
   const [albumForm, setAlbumForm] = useState({ title: '', description: '' });
 
+  const [apiError, setApiError] = useState('');
+
   const loadGallery = async () => {
     try {
       const data = await api.get('/api/gallery');
@@ -62,6 +64,9 @@ export default function GalleryPage() {
       if (data.albums.length > 0 && !uploadForm.albumId) {
         setUploadForm((prev) => ({ ...prev, albumId: data.albums[0].albumId }));
       }
+      setApiError('');
+    } catch (err) {
+      setApiError(err.message);
     } finally {
       setLoading(false);
     }

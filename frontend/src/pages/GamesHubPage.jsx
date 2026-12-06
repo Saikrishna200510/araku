@@ -86,6 +86,8 @@ export default function GamesHubPage() {
       setQuestions(gamesRes.questions);
       setFoods(foodRes.foods || []);
       setChallenges(extrasRes.challenges || []);
+    } catch (err) {
+      showToast('Backend Offline', err.message);
     } finally {
       setLoading(false);
     }

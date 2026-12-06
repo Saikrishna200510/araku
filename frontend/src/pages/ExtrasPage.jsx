@@ -42,6 +42,8 @@ export default function ExtrasPage() {
   const [contactModal, setContactModal] = useState(false);
   const [ecForm, setEcForm] = useState({ label: '', number: '', category: 'Emergency' });
 
+  const [apiError, setApiError] = useState('');
+
   const loadExtras = async () => {
     try {
       const data = await api.get('/api/extras');
@@ -49,6 +51,9 @@ export default function ExtrasPage() {
       if (data.leaderboard?.length > 0 && !certFriend) {
         setCertFriend(data.leaderboard[0].name);
       }
+      setApiError('');
+    } catch (err) {
+      setApiError(err.message);
     } finally {
       setLoading(false);
     }
@@ -212,7 +217,15 @@ export default function ExtrasPage() {
     doc.save(`Araku-Certificate-${(certFriend || 'Friend').replace(/\s+/g, '-')}.pdf`);
   };
 
-  if (loading || !extras) return <LoadingSpinner label="Loading extras..." />;
+  if (loading) return <LoadingSpinner label="Loading extras..." />;
+  if (!extras) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-2">
+        <h2 className="font-display font-bold text-xl">Extras Hub Unavailable</h2>
+        <p className="text-sm text-slate-500">{apiError || 'Backend API is not connected yet.'}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-10">

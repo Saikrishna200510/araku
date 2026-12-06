@@ -46,10 +46,15 @@ export default function AdminDashboardPage() {
   const [achBadge, setAchBadge] = useState('🏆');
   const [achFriendId, setAchFriendId] = useState('');
 
+  const [apiError, setApiError] = useState('');
+
   const loadAdmin = async () => {
     try {
       const data = await api.get('/api/admin/overview');
       setOverview(data);
+      setApiError('');
+    } catch (err) {
+      setApiError(err.message);
     } finally {
       setLoading(false);
     }
@@ -136,7 +141,15 @@ export default function AdminDashboardPage() {
     loadAdmin();
   };
 
-  if (loading || !overview) return <LoadingSpinner label="Loading Super Admin Control Center..." />;
+  if (loading) return <LoadingSpinner label="Loading Super Admin Control Center..." />;
+  if (!overview) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-2">
+        <h2 className="font-display font-bold text-xl">Admin Overview Unavailable</h2>
+        <p className="text-sm text-slate-500">{apiError || 'Backend API is not connected yet.'}</p>
+      </div>
+    );
+  }
 
   const { stats, logs } = overview;
 

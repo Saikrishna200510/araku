@@ -44,10 +44,15 @@ export default function BudgetPage() {
     notes: '',
   });
 
+  const [apiError, setApiError] = useState('');
+
   const loadBudget = async () => {
     try {
       const res = await api.get('/api/expenses');
       setData(res);
+      setApiError('');
+    } catch (err) {
+      setApiError(err.message);
     } finally {
       setLoading(false);
     }
@@ -109,7 +114,15 @@ export default function BudgetPage() {
     loadBudget();
   };
 
-  if (loading || !data) return <LoadingSpinner label="Calculating shared expenses..." />;
+  if (loading) return <LoadingSpinner label="Calculating shared expenses..." />;
+  if (!data) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-2">
+        <h2 className="font-display font-bold text-xl">Budget Tracker Unavailable</h2>
+        <p className="text-sm text-slate-500">{apiError || 'Backend API is not connected yet.'}</p>
+      </div>
+    );
+  }
 
   const { expenses, budgetTarget, analytics } = data;
   const friendNameMap = Object.fromEntries(friends.map((f) => [f.friendId, f.name]));

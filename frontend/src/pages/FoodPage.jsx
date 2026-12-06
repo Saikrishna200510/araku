@@ -27,6 +27,8 @@ export default function FoodPage() {
     try {
       const data = await api.get('/api/food');
       setFoods(data.foods);
+    } catch (err) {
+      showToast('Backend Offline', err.message);
     } finally {
       setLoading(false);
     }

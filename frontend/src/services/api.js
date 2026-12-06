@@ -19,6 +19,9 @@ export async function apiRequest(endpoint, options = {}) {
   if (!res.ok) {
     throw new Error(data?.error || `Request failed (${res.status})`);
   }
+  if (!isJson || !data) {
+    throw new Error('Backend API is not connected (configure VITE_API_BASE_URL).');
+  }
   return data;
 }
 
