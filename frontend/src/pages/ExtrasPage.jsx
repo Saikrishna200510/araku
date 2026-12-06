@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { jsPDF } from 'jspdf';
 import {
@@ -27,6 +28,7 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
 export default function ExtrasPage() {
   const { user, isAuthenticated, isAdmin } = useAuth();
   const { trip, refreshTrip } = useTrip();
+  const location = useLocation();
 
   const [extras, setExtras] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -62,6 +64,12 @@ export default function ExtrasPage() {
   useEffect(() => {
     loadExtras();
   }, []);
+
+  useEffect(() => {
+    if (!loading && location.hash === '#leaderboard') {
+      document.getElementById('leaderboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [loading, location.hash]);
 
   const rollRandomChallenge = () => {
     const pool = extras?.challenges || [];
@@ -311,7 +319,7 @@ export default function ExtrasPage() {
 
       {/* Friend Leaderboard & Achievements */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <GlassCard hover={false} className="lg:col-span-6 space-y-4">
+        <GlassCard id="leaderboard" hover={false} className="lg:col-span-6 space-y-4 scroll-mt-20">
           <h2 className="font-display font-bold text-xl flex items-center gap-2">
             <Trophy className="w-5 h-5 text-amber-500" /> Friend Leaderboard
           </h2>
@@ -341,7 +349,7 @@ export default function ExtrasPage() {
           )}
         </GlassCard>
 
-        <GlassCard hover={false} className="lg:col-span-6 space-y-4">
+        <GlassCard id="leaderboard" hover={false} className="lg:col-span-6 space-y-4 scroll-mt-20">
           <h2 className="font-display font-bold text-xl flex items-center gap-2">
             <Award className="w-5 h-5 text-orange-500" /> Trip Achievements & Awards
           </h2>

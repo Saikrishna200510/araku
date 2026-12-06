@@ -1,12 +1,12 @@
 import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bell } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { SocketProvider, useSocket } from './context/SocketContext';
 import { TripProvider } from './context/TripContext';
-import Navbar from './components/layout/Navbar';
+import SidebarNav from './components/layout/SidebarNav';
 import Footer from './components/layout/Footer';
 import ProtectedRoute from './components/layout/ProtectedRoute';
 
@@ -46,6 +46,42 @@ function ToastOverlay() {
   );
 }
 
+function AppShell() {
+  const location = useLocation();
+  const isHome = location.pathname === '/';
+
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+      <SidebarNav />
+      <main className={`flex-1 ${isHome ? '' : 'pt-14'}`}>
+        <Routes>
+          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
+          <Route path="/members" element={<ProtectedRoute><MembersPage /></ProtectedRoute>} />
+          <Route path="/itinerary" element={<ProtectedRoute><ItineraryPage /></ProtectedRoute>} />
+          <Route path="/gallery" element={<ProtectedRoute><GalleryPage /></ProtectedRoute>} />
+          <Route path="/games" element={<ProtectedRoute><GamesHubPage /></ProtectedRoute>} />
+          <Route path="/budget" element={<ProtectedRoute><BudgetPage /></ProtectedRoute>} />
+          <Route path="/feed" element={<ProtectedRoute><FeedPage /></ProtectedRoute>} />
+          <Route path="/food" element={<ProtectedRoute><FoodPage /></ProtectedRoute>} />
+          <Route path="/extras" element={<ProtectedRoute><ExtrasPage /></ProtectedRoute>} />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute adminOnly>
+                <AdminDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      <Footer />
+      <ToastOverlay />
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <ThemeProvider>
@@ -53,34 +89,7 @@ export default function App() {
         <SocketProvider>
           <TripProvider>
             <BrowserRouter>
-              <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
-                <Navbar />
-                <main className="flex-1">
-                  <Routes>
-                    <Route path="/auth" element={<AuthPage />} />
-                    <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
-                    <Route path="/members" element={<ProtectedRoute><MembersPage /></ProtectedRoute>} />
-                    <Route path="/itinerary" element={<ProtectedRoute><ItineraryPage /></ProtectedRoute>} />
-                    <Route path="/gallery" element={<ProtectedRoute><GalleryPage /></ProtectedRoute>} />
-                    <Route path="/games" element={<ProtectedRoute><GamesHubPage /></ProtectedRoute>} />
-                    <Route path="/budget" element={<ProtectedRoute><BudgetPage /></ProtectedRoute>} />
-                    <Route path="/feed" element={<ProtectedRoute><FeedPage /></ProtectedRoute>} />
-                    <Route path="/food" element={<ProtectedRoute><FoodPage /></ProtectedRoute>} />
-                    <Route path="/extras" element={<ProtectedRoute><ExtrasPage /></ProtectedRoute>} />
-                    <Route
-                      path="/admin"
-                      element={
-                        <ProtectedRoute adminOnly>
-                          <AdminDashboardPage />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                  </Routes>
-                </main>
-                <Footer />
-                <ToastOverlay />
-              </div>
+              <AppShell />
             </BrowserRouter>
           </TripProvider>
         </SocketProvider>

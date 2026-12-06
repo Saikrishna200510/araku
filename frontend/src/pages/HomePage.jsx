@@ -50,7 +50,7 @@ export default function HomePage() {
   return (
     <div className="overflow-x-hidden">
       {/* FULL-SCREEN HERO SECTION */}
-      <section className="relative min-h-[92vh] flex items-center justify-center text-white overflow-hidden">
+      <section className="relative min-h-screen flex items-center justify-center text-white overflow-hidden">
         <img
           src="/images/hero-araku.png"
           alt="Araku Valley Misty Sunrise"
@@ -60,7 +60,7 @@ export default function HomePage() {
 
         <MountainBackdrop />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-16 text-center">
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-24 sm:py-28 text-center">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}

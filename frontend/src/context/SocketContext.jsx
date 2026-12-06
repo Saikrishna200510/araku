@@ -24,8 +24,10 @@ export function SocketProvider({ children }) {
     s.on('disconnect', () => setConnected(false));
     s.on('notification:new', (notif) => {
       setNotifications((prev) => [notif, ...prev]);
-      setToast(notif);
-      setTimeout(() => setToast(null), 4500);
+      if (localStorage.getItem('araku_notif_alerts') !== 'false') {
+        setToast(notif);
+        setTimeout(() => setToast(null), 4500);
+      }
     });
 
     setSocket(s);
