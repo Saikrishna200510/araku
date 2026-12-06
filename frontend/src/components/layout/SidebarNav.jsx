@@ -109,39 +109,31 @@ export default function SidebarNav() {
 
   return (
     <>
-      {/* Fixed Top-Left Modern Hamburger Menu Button */}
-      <motion.button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.96 }}
-        aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
-        aria-expanded={open}
-        className="fixed top-4 left-4 z-50 w-12 h-12 rounded-2xl bg-emerald-950/55 dark:bg-slate-900/65 backdrop-blur-xl border border-white/25 text-white shadow-2xl shadow-emerald-950/30 hover:bg-emerald-900/80 transition flex flex-col items-center justify-center gap-1.5"
-      >
-        <motion.span
-          animate={open ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }}
-          transition={{ duration: 0.2 }}
-          className="w-5 h-0.5 bg-white rounded-full block"
-        />
-        <motion.span
-          animate={open ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
-          transition={{ duration: 0.15 }}
-          className="w-5 h-0.5 bg-orange-400 rounded-full block"
-        />
-        <motion.span
-          animate={open ? { rotate: -45, y: -6 } : { rotate: 0, y: 0 }}
-          transition={{ duration: 0.2 }}
-          className="w-5 h-0.5 bg-white rounded-full block"
-        />
-        {unreadCount > 0 && !open && (
-          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-orange-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">
-            {unreadCount}
-          </span>
-        )}
-      </motion.button>
+      {/* Fixed Top-Right Modern Hamburger Menu Button */}
+      {!open && (
+        <motion.button
+          type="button"
+          onClick={() => setOpen(true)}
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+          aria-label="Open navigation menu"
+          aria-expanded={open}
+          className="fixed top-4 right-4 z-50 w-12 h-12 rounded-2xl bg-emerald-950/55 dark:bg-slate-900/65 backdrop-blur-xl border border-white/25 text-white shadow-2xl shadow-emerald-950/30 hover:bg-emerald-900/80 transition flex flex-col items-center justify-center gap-1.5"
+        >
+          <span className="w-5 h-0.5 bg-white rounded-full block" />
+          <span className="w-5 h-0.5 bg-orange-400 rounded-full block" />
+          <span className="w-5 h-0.5 bg-white rounded-full block" />
+          {unreadCount > 0 && (
+            <span className="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-orange-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">
+              {unreadCount}
+            </span>
+          )}
+        </motion.button>
+      )}
 
-      {/* Slide-out Sidebar & Glass Backdrop */}
+      {/* Right Slide-out Sidebar & Glass Backdrop */}
       <AnimatePresence>
         {open && (
           <>
@@ -155,11 +147,11 @@ export default function SidebarNav() {
             />
 
             <motion.aside
-              initial={{ x: '-100%' }}
+              initial={{ x: '100%' }}
               animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
+              exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-              className="fixed top-0 left-0 bottom-0 z-50 w-[280px] max-w-[85vw] md:w-[300px] bg-gradient-to-b from-emerald-950/95 via-[#0c3924]/95 to-slate-950/95 backdrop-blur-2xl border-r border-emerald-400/25 text-white shadow-2xl flex flex-col justify-between rounded-r-3xl overflow-hidden"
+              className="fixed top-0 right-0 bottom-0 z-50 w-[280px] max-w-[85vw] md:w-[300px] bg-gradient-to-b from-emerald-950/95 via-[#0c3924]/95 to-slate-950/95 backdrop-blur-2xl border-l border-emerald-400/25 text-white shadow-2xl flex flex-col justify-between rounded-l-3xl overflow-hidden"
             >
               {/* Header */}
               <div className="p-5 pb-4 border-b border-white/15 flex items-center justify-between gap-2 shrink-0">
