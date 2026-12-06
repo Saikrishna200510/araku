@@ -40,6 +40,7 @@ export default function MembersPage() {
     nickname: '',
     email: '',
     password: '',
+    role: 'member',
     status: 'confirmed',
     tags: '',
     bio: '',
@@ -63,7 +64,7 @@ export default function MembersPage() {
 
   const openAdd = () => {
     setEditing(null);
-    setForm({ name: '', nickname: '', email: '', password: '', status: 'confirmed', tags: '', bio: '', avatar: '' });
+    setForm({ name: '', nickname: '', email: '', password: '', role: 'member', status: 'confirmed', tags: '', bio: '', avatar: '' });
     setFormModal(true);
   };
 
@@ -74,6 +75,7 @@ export default function MembersPage() {
       nickname: f.nickname,
       email: f.email || '',
       password: '',
+      role: f.role || 'member',
       status: f.status || 'confirmed',
       tags: (f.tags || []).join(', '),
       bio: f.bio || '',
@@ -335,6 +337,21 @@ export default function MembersPage() {
               />
             </div>
           </div>
+
+          {isAdmin && (
+            <div>
+              <label className="block text-xs font-bold mb-1">Role</label>
+              <select
+                value={form.role}
+                disabled={editing?.userId === user?.userId}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm disabled:opacity-60"
+              >
+                <option value="member">Friend / Member</option>
+                <option value="super_admin">Super Admin</option>
+              </select>
+            </div>
+          )}
 
           {!editing && (
             <div>
