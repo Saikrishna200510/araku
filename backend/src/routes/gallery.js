@@ -99,7 +99,12 @@ router.post('/upload-local', requireAuth, upload.single('file'), async (req, res
   if (!req.file) {
     return res.status(400).json({ error: 'No media file uploaded' });
   }
-  const publicUrl = `/uploads/${req.file.filename}`;
+  const proto = req.get('x-forwarded-proto') || req.protocol;
+  const host = req.get('host');
+  const publicUrl =
+    req.headers.origin && host
+      ? `${proto}://${host}/uploads/${req.file.filename}`
+      : `/uploads/${req.file.filename}`;
   res.json({ publicUrl, filename: req.file.filename, mimetype: req.file.mimetype });
 });
 
